@@ -76,6 +76,10 @@ topology={{
   }}
 />
 
+:::tip Zanim zaczniesz wpisywać
+Polecenia konfiguracyjne działają w trybie `(config)#`, a `show` i `ping` w trybie `#`. Jeśli widzisz `>`, wpisz `enable`. Z konfiguracji do trybu `#` wracasz poleceniem `end`.
+:::
+
 <StepByStep>
 <Step title="Połączenie do urządzeń">
 Wykorzystaj kabel konsolowy wykonując połączenie: port konsolowy -> patchpanel w szafie Rack, z gniazda naściennego -> portu USB 3.0 przy pomocy kabla konsolowego. Następnie uruchom aplikacje **PuTTY** i połącz się z wybranym urządzeniem.
@@ -104,6 +108,7 @@ Powtórz analogicznie dla pozostałych interfejsów R1 oraz R2, zgodnie z rozkł
 <>R1-X(config-if)# ip address <SharedValue shared="r1-loop_ip" fallback="adres LoopBack1" /> <SharedValue shared="r1-loop_mask" fallback="maska LoopBack1" /></>,
 'R1-X(config-if)# no shutdown',
 'R1-X(config-if)# exit',
+'R1-X(config)# end',
 ]} />
 
 Analogicznie na R2, z **innym** adresem loopback.
@@ -130,7 +135,7 @@ items: [
 
 Podłącz patchkordy zgodnie z topologią, ustaw adresację, maskę `255.255.255.0` i bramę domyślną na K1/K2 (brama = najbliższy interfejs routera).
 
-Z komputera K1 i K2 wykonaj kolejno `ping` na poniższe interfejsy (Tabela 1):
+Z komputera K1 i K2 wykonaj kolejno `ping` na poniższe interfejsy (Tabela 1). Przed uruchomieniem RIP część pingów nie przejdzie i tak ma być:
 
 <EditableTable
 title="Tab. 1 Test łączności"
@@ -157,11 +162,13 @@ RIP działa na poziomie całej klasowej sieci głównej danego adresu. W tym ćw
 
 Na R1:
 <CodeBlock lines={[
+'R1-X# configure terminal',
 'R1-X(config)# router rip',
 'R1-X(config-router)# version 2',
 'R1-X(config-router)# no auto-summary',
 <>R1-X(config-router)# network <SharedValue shared="r1-r2_net" fallback="sieć R1-R2 (klasowa /24)" /></>,
 'R1-X(config-router)# exit',
+'R1-X(config)# end',
 ]} />
 
 Na routerze R2 skonfiguruj to analogicznie.
@@ -176,10 +183,12 @@ Po poprzednim kroku RIP działa na łączu R1–R2, ale `K1` i `K2` **wciąż ni
 Na R1 — dopisz sieć do K1 oraz sieć Loopback:
 
 <CodeBlock lines={[
+'R1-X# configure terminal',
 'R1-X(config)# router rip',
 <>R1-X(config-router)# network <SharedValue shared="k1-r1_net" fallback="sieć K1↔R1" /></>,
 <>R1-X(config-router)# network <SharedValue shared="r1-loop_net" fallback="sieć Loopback R1" /></>,
 'R1-X(config-router)# exit',
+'R1-X(config)# end',
 ]} />
 
 Analogicznie na routerze R2.
@@ -220,18 +229,22 @@ initialRows={[
 W tej fazie łączymy routery **wszystkich grup** w jedną sieć. **Każdy router (R1 i R2 każdej grupy) wpinamy jednym interfejsem do wspólnego switcha SW1**.
 
 1. Odłącz patchkord bezpośredniego łącza **R1↔R2**.
-2. Wyłącz na nim adres i usuń ten odcinek z RIP:
+2. Wyłącz ten interfejs i usuń odcinek z RIP:
 
 <CodeBlock lines={[
+'R1-X# configure terminal',
 'R1-X(config)# interface GigabitEthernet0/0/1',
 'R1-X(config-if)# shutdown',
 'R1-X(config-if)# exit',
 'R1-X(config)# router rip',
 <>R1-X(config-router)# no network <SharedValue shared="r1-r2_net" fallback="sieć R1-R2 z Fazy I" /></>,
 'R1-X(config-router)# exit',
+'R1-X(config)# end',
 ]} />
 
-Powtórz na R2. Od tej chwili R1 i R2 tej samej grupy „widzą się" już **tylko przez switch**, a nie bezpośrednim kablem.
+Powtórz na R2 (na R2 w poleceniu `network` też jest sieć łącza R1–R2). Od tej chwili R1 i R2 tej samej grupy „widzą się" już **tylko przez switch**, a nie bezpośrednim kablem.
+
+3. Wepnij patchkordem port `GigabitEthernet0/0/1` routera R1 i routera R2 do wspólnego switcha SW1.
 </Step>
 
 <Step title="Adresacja wspólnego segmentu na switchu">
@@ -264,6 +277,7 @@ Zaadresuj interfejs do switcha i dodaj go do RIP. Sieci lokalne (K oraz Loopback
 Na R1:
 
 <CodeBlock lines={[
+'R1-X# configure terminal',
 'R1-X(config)# interface GigabitEthernet0/0/1',
 <>R1-X(config-if)# ip address <SharedValue shared="r1-sw_ip" fallback="adres R1 na switchu" /> <SharedValue shared="r1-sw_mask" fallback="maska /24" /></>,
 'R1-X(config-if)# no shutdown',
@@ -271,11 +285,13 @@ Na R1:
 'R1-X(config)# router rip',
 <>R1-X(config-router)# network <SharedValue shared="r1-sw_net" fallback="172.16.0.0" /></>,
 'R1-X(config-router)# exit',
+'R1-X(config)# end',
 ]} />
 
 Na R2 (adres `172.16.0.(100+X)`):
 
 <CodeBlock lines={[
+'R2-X# configure terminal',
 'R2-X(config)# interface GigabitEthernet0/0/1',
 <>R2-X(config-if)# ip address <SharedValue shared="r2-sw_ip" fallback="adres R2 na switchu" /> <SharedValue shared="r2-sw_mask" fallback="maska /24" /></>,
 'R2-X(config-if)# no shutdown',
@@ -283,6 +299,7 @@ Na R2 (adres `172.16.0.(100+X)`):
 'R2-X(config)# router rip',
 <>R2-X(config-router)# network <SharedValue shared="r2-sw_net" fallback="172.16.0.0" /></>,
 'R2-X(config-router)# exit',
+'R2-X(config)# end',
 ]} />
 
 :::note
@@ -307,7 +324,7 @@ Zweryfikuj całą topologię. Skorzystaj z poniższych komend:
 
 
 :::danger Przywracanie domyślnej konfiguracji
-**ZAWSZE** po zakończonej pracy pozostaw stanowisko z domyślnymi ustawieniami.
+**ZAWSZE** po zakończonej pracy pozostaw stanowisko z domyślnymi ustawieniami. Komendy czyszczące znajdziesz w [Złotym starcie](pathname:///zloty-start.html).
 :::
 
 [^RFC1058]: Hedrick, C. [RFC 1058](https://datatracker.ietf.org/doc/rfc1058/): Routing Information Protocol.

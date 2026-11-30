@@ -160,7 +160,7 @@ Switch>enable
 Switch#configure terminal
 Switch(config)# hostname SW-X
 SW-X(config)# banner motd #
-To urządzenie jest wlasnoscia laboratorium sieci komputerowych.
+To urzadzenie jest wlasnoscia laboratorium sieci komputerowych.
 Dostep wylacznie dla autoryzowanych uzytkownikow.
 Wszystkie polaczenia moga byc monitorowane i rejestrowane.
 #
@@ -197,14 +197,15 @@ SW-X(config)# ip domain name lab2.wi.local
 SW-X(config)# line console 0
 SW-X(config-line)# password Cisco
 SW-X(config-line)# login
-SW-X(config-line)# exec-timeout 5 0
+SW-X(config-line)# exec-timeout 90 0
 SW-X(config-line)# exit
 
 SW-X(config)# line vty 0 4
 SW-X(config-line)# password Cisco
 SW-X(config-line)# login
-SW-X(config-line)# exec-timeout 5 0
+SW-X(config-line)# exec-timeout 90 0
 SW-X(config-line)# exit
+SW-X(config)# end
 ```
 
 <ScreenshotPaste label="Zrzut ekranu: show running-config (fragment z hasłami — zwróć uwagę na zaszyfrowaną postać)" />
@@ -214,6 +215,7 @@ SW-X(config-line)# exit
 Aby przełącznik był w ogóle osiągalny przez sieć (Telnet/SSH), potrzebuje adresu IP na wirtualnym interfejsie VLAN 1:
 
 ```
+SW-X# configure terminal
 SW-X(config)# interface vlan 1
 SW-X(config-if)# ip address 172.16.X.253 255.255.255.0
 SW-X(config-if)# no shutdown
@@ -236,6 +238,7 @@ SW-X(config)# line vty 0 4
 SW-X(config-line)# login local
 SW-X(config-line)# transport input ssh
 SW-X(config-line)# exit
+SW-X(config)# end
 ```
 
 `login local` przełącza uwierzytelnianie linii VTY z pojedynczego wspólnego hasła (`password` z poprzedniego kroku) na konta użytkowników z `username` — każdy student/administrator loguje się na własne konto. `transport input ssh` **wyłącza** Telnet na tych liniach, zostawiając wyłącznie SSH.
@@ -270,7 +273,7 @@ Powyższa konfiguracja powinna zostać uwzględniona w każdej przyszłej topolo
 </StepByStep>
 
 :::danger Przywracanie domyślnej konfiguracji
-**ZAWSZE** po zakończonej pracy pozostaw stanowisko z domyślnymi ustawieniami.
+**ZAWSZE** po zakończonej pracy pozostaw stanowisko z domyślnymi ustawieniami. Komendy czyszczące znajdziesz w [Złotym starcie](pathname:///zloty-start.html).
 :::
 
 [^cisco]: Grafika wykonana w programie - [Cisco Packet Tracer](https://www.netacad.com/resources/lab-downloads?courseLang=en-US)

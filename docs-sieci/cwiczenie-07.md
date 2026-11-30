@@ -53,6 +53,10 @@ Rys. 1 Ramka Ethernet ze znacznikiem IEEE 802.1Q [^claude]
 
 ### Konfiguracja port access - UNTAG
 
+:::tip Zanim zaczniesz wpisywać
+Polecenia konfiguracyjne działają w trybie `(config)#`, a `show` i `ping` w trybie `#`. Jeśli widzisz `>`, wpisz `enable`. Z konfiguracji do trybu `#` wracasz poleceniem `end`.
+:::
+
 <StepByStep>
 <Step title="Podłączenie do przełącznika">
 <TopologyBuilder
@@ -95,8 +99,9 @@ W tej części ustaw na wszystkich komputerach adresy z **tej samej sieci** (zgo
 Na **SW-X** utwórz dwa VLAN-y i przypisz do każdego po dwa porty:
 
 ```
-# Etap tworzenie VLAN-ów
-
+! Etap tworzenie VLAN-ów
+Switch> enable
+Switch# configure terminal
 Switch(config)# vlan 10
 Switch(config-vlan)# name Studenci
 Switch(config-vlan)# exit
@@ -104,7 +109,7 @@ Switch(config)# vlan 20
 Switch(config-vlan)# name Pracownicy
 Switch(config-vlan)# exit
 
-# Etap przypisanie portów do VLAN-u
+! Etap przypisanie portów do VLAN-u
 
 Switch(config)# interface range GigabitEthernet 1/0/1 - 2
 Switch(config-if-range)# switchport mode access
@@ -115,6 +120,7 @@ Switch(config)# interface range GigabitEthernet 1/0/3 - 4
 Switch(config-if-range)# switchport mode access
 Switch(config-if-range)# switchport access vlan 20
 Switch(config-if-range)# exit
+Switch(config)# end
 ```
 
 Zweryfikuj przypisanie: `show vlan brief`.
@@ -163,7 +169,7 @@ W przełącznikach **pracujących tylko w warstwie 2** do komunikacji między VL
   checkGroupOctet={false}
   storageKey="cwiczenie-7-top2"
   topology={{
-    vlan: { show: false, defaultVlan: '10', addressPattern: () => `10.1.10.0/24, 10.1.20.0/24` },
+    vlan: { show: false, defaultVlan: '10', addressPattern: () => `172.1.10.0/24, 172.1.20.0/24` },
     groups: [
       {
         stacked: [
@@ -208,6 +214,7 @@ Sprawdź na każdym komputerze poleceniem `ipconfig`, czy adres i brama są usta
 SVI nie utworzy VLAN-u — VLAN musi już istnieć, a do jego portu musi być podłączony komputer. Sprawdź `show vlan brief`. Jeśli VLAN-ów brakuje (np. po resecie przełącznika), skonfiguruj je ponownie:
 
 ```
+Switch# configure terminal
 Switch(config)# vlan 10
 Switch(config-vlan)# name Studenci
 Switch(config-vlan)# exit
@@ -224,6 +231,7 @@ Switch(config)# interface range GigabitEthernet 1/0/3 - 4
 Switch(config-if-range)# switchport mode access
 Switch(config-if-range)# switchport access vlan 20
 Switch(config-if-range)# exit
+Switch(config)# end
 ```
 
 Podłącz **PC1 do Gig1/0/1** (VLAN 10), a **PC2 do Gig1/0/3** (VLAN 20). Jeśli oba komputery trafią do portów tego samego VLAN-u, SVI drugiego VLAN-u pozostanie nieaktywny.
@@ -233,22 +241,22 @@ Podłącz **PC1 do Gig1/0/1** (VLAN 10), a **PC2 do Gig1/0/3** (VLAN 20). Jeśli
 Na **SW-X** utwórz SVI dla obu VLAN-ów i włącz routing:
 
 ```
-# Adres SVI dla VLAN 10 — brama dla hostów z VLAN 10
-
+! Adres SVI dla VLAN 10 - brama dla hostow z VLAN 10
+Switch# configure terminal
 Switch(config)# interface vlan 10
 Switch(config-if)# ip address 172.1.10.1 255.255.255.0
 Switch(config-if)# no shutdown
 Switch(config-if)# exit
 
-# Adres SVI dla VLAN 20 — brama dla hostów z VLAN 20
-
+! Adres SVI dla VLAN 20 - brama dla hostow z VLAN 20
 Switch(config)# interface vlan 20
 Switch(config-if)# ip address 172.1.20.1 255.255.255.0
 Switch(config-if)# no shutdown
 Switch(config-if)# exit
 
-# Główne polecenie, bez którego przełącznik nie przekaże ruchu między VLAN-ami
+! Glowne polecenie, bez ktorego przelacznik nie przekaze ruchu miedzy VLAN-ami
 Switch(config)# ip routing
+Switch(config)# end
 ```
 
 <ScreenshotPaste label="Zrzut ekranu: konfiguracja SVI" />
@@ -282,7 +290,9 @@ Obie sieci, `172.1.10.0/24` i `172.1.20.0/24`, powinny być widoczne jako bezpo�
 </Step>
 
 <Step title="Test routingu między VLAN-ami">
-Wykonaj kolejno pingi z PC1 i zapisz wyniki w Tabeli 2. W wierszu 4 przepnij PC1 do Gig1/0/2, a PC2 do Gig1/0/4. W wierszu 5 wyłącz na chwilę routing poleceniem `no ip routing`, wykonaj ping, a następnie **włącz go ponownie** (`ip routing`).
+Wykonaj kolejno pingi z PC1 i zapisz wyniki w Tabeli 2. W wierszu 4 przepnij PC1 do Gig1/0/2, a PC2 do Gig1/0/4. W wierszu 5 wyłącz na chwilę routing (`configure terminal`, potem `no ip routing`), wykonaj ping, a następnie **włącz go ponownie** (`ip routing`, potem `end`).
+
+Jeśli pingi do obu SVI działają, a ping między komputerami (przy włączonym routingu) nie, sprawdź bramy na obu PC. Przyczyną może być też Zapora systemu Windows na komputerze docelowym; wtedy zgłoś to prowadzącemu.
 
 <EditableTable
   title="Tab. 2 Wyniki testu routingu między VLAN-ami"
@@ -294,8 +304,8 @@ Wykonaj kolejno pingi z PC1 i zapisz wyniki w Tabeli 2. W wierszu 4 przepnij PC1
     {key: 'wyjasnienie', label: 'Dlaczego?'},
   ]}
   initialRows={[
-    {zrodlo: 'PC1 – Gig1/0/1 (VLAN 10)', cel: '10.1.10.1 – SVI VLAN 10 (brama)'},
-    {zrodlo: 'PC1 – Gig1/0/1 (VLAN 10)', cel: '10.1.20.1 – SVI VLAN 20'},
+    {zrodlo: 'PC1 – Gig1/0/1 (VLAN 10)', cel: '172.1.10.1 – SVI VLAN 10 (brama)'},
+    {zrodlo: 'PC1 – Gig1/0/1 (VLAN 10)', cel: '172.1.20.1 – SVI VLAN 20'},
     {zrodlo: 'PC1 – Gig1/0/1 (VLAN 10)', cel: 'PC2 – Gig1/0/3 (VLAN 20)'},
     {zrodlo: 'PC1 – Gig1/0/2 (VLAN 10)', cel: 'PC2 – Gig1/0/4 (VLAN 20)'},
     {zrodlo: 'PC1 (VLAN 10), po no ip routing', cel: 'PC2 (VLAN 20)'},
@@ -304,16 +314,16 @@ Wykonaj kolejno pingi z PC1 i zapisz wyniki w Tabeli 2. W wierszu 4 przepnij PC1
   allowRemoveRows={false}
 />
 
-Na koniec wykonaj z PC1 `tracert 172.1.20.10`. Pakiet powinien przejść przez jeden skok — bramę `172.1.10.1`, czyli SVI na przełączniku.
+Na koniec wykonaj z PC1 `tracert 172.1.20.10`. Wynik powinien pokazać dwie pozycje: bramę `172.1.10.1` (SVI na przełączniku), a po niej cel `172.1.20.10`.
 
 <ScreenshotPaste label="Zrzut ekranu: tracert z PC1 do PC2" />
 
-**Co warto zauważyć:** w części I ten sam przełącznik blokował komunikację między VLAN-ami. Teraz pakiet z VLAN 10 trafia do bramy (SVI VLAN 10), przełącznik kieruje go w warstwie 3 do sieci 10.1.20.0/24 i wysyła przez SVI VLAN 20 do PC2. VLAN-y nadal są osobnymi domenami rozgłoszeniowymi — łączy je dopiero routing.
+**Co warto zauważyć:** w części I ten sam przełącznik blokował komunikację między VLAN-ami. Teraz pakiet z VLAN 10 trafia do bramy (SVI VLAN 10), przełącznik kieruje go w warstwie 3 do sieci 172.1.20.0/24 i wysyła przez SVI VLAN 20 do PC2. VLAN-y nadal są osobnymi domenami rozgłoszeniowymi — łączy je dopiero routing.
 </Step>
 </StepByStep>
 
 :::danger Przywracanie domyślnej konfiguracji
-**ZAWSZE** po zakończonej pracy pozostaw stanowisko z domyślnymi ustawieniami.
+**ZAWSZE** po zakończonej pracy pozostaw stanowisko z domyślnymi ustawieniami. Komendy czyszczące znajdziesz w [Złotym starcie](pathname:///zloty-start.html).
 :::
 
 [^kurose]: J. F. Kurose, K. W. Ross, [Sieci komputerowe](https://www.google.com/search?q=%22Sieci+komputerowe%22+Kurose+Ross+Helion+wydanie+3), wyd. 7, Helion, Gliwice 2006.

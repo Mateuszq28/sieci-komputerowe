@@ -89,6 +89,10 @@ topology={{
   }}
 />
 
+:::tip Zanim zaczniesz wpisywać
+Polecenia konfiguracyjne działają w trybie `(config)#`, a `show` i `ping` w trybie `#`. Jeśli widzisz `>`, wpisz `enable`. Z konfiguracji do trybu `#` wracasz poleceniem `end`.
+:::
+
 <StepByStep>
 <Step title="Połączenie do urządzeń">
 Wykorzystaj kabel konsolowy wykonując połączenie: port konsolowy -> patchpanel w szafie Rack, z gniazda naściennego -> portu USB 3.0 przy pomocy kabla konsolowego. Następnie uruchom aplikacje **PuTTY** i połącz się z wybranym urządzeniem.
@@ -99,6 +103,8 @@ Wykorzystaj kabel konsolowy wykonując połączenie: port konsolowy -> patchpane
 Zaadresuj interfejsy routerów zgodnie z topologią powyżej.
 
 <CodeBlock lines={[
+'Router> enable',
+'Router# configure terminal',
 'Router(config)# hostname R1-X',
 <>R1-X(config)# interface GigabitEthernet0/0/0</>,
 <>R1-X(config-if)# ip address <SharedValue shared="k1-r1_ip" fallback="adres R1" /> <SharedValue shared="k1-r1_mask" fallback="maska R1" /></>,
@@ -114,6 +120,8 @@ Powtórz analogicznie dla pozostałych interfejsów R1, R2 (do K1/K2 i między s
 'R1-X(config)# interface loopback 1',
 <>R1-X(config-if)# ip address <SharedValue shared="r1-loop_ip" fallback="adres LoopBack1" /> <SharedValue shared="r1-loop_mask" fallback="maska LoopBack1" /></>,
 'R1-X(config-if)# no shutdown',
+'R1-X(config-if)# exit',
+'R1-X(config)# end',
 ]} />
 
 Analogicznie na R2, z **innym** adresem loopback.
@@ -174,9 +182,11 @@ initialRows={[
 Na R1:
 
 <CodeBlock lines={[
+'R1-X# configure terminal',
 'R1-X(config)# router ospf 1',
 <>R1-X(config-router)# network <SharedValue shared="r1-r2_net" fallback="sieć R1-R2" /> <SharedValue shared="r1-r2_wild" fallback="odwrócona maska połączenia R1-R2" /> area 0</>,
 'R1-X(config-router)# exit',
+'R1-X(config)# end',
 ]} />
 
 Analogicznie na R2 (ta sama sieć R1↔R2). Zweryfikuj:
@@ -193,8 +203,11 @@ Czy pojawiły się nowe sieci w tablicy routingu? Jeśli sąsiedztwo OSPF się n
 <Step title="Redystrybucja sieci podłączonych">
 
 <CodeBlock lines={[
+'R1-X# configure terminal',
 'R1-X(config)# router ospf 1',
 'R1-X(config-router)# redistribute connected subnets',
+'R1-X(config-router)# exit',
+'R1-X(config)# end',
 ]} />
 
 Powtórz na R2. Sprawdź ponownie `show ip route` — powinny pojawić się dodatkowe sieci oznaczone jako `O E2` (zewnętrzne OSPF), w tym sieci K1↔R1 i R2↔K2, które wcześniej nie były jawnie ogłoszone przez `network`.
@@ -230,15 +243,19 @@ W tej fazie łączymy routery **wszystkich grup** w jedną sieć. **Każdy route
 2. Wyłącz na nim adres i usuń ten odcinek z OSPF:
 
 <CodeBlock lines={[
+'R1-X# configure terminal',
 'R1-X(config)# interface GigabitEthernet0/0/1',
 'R1-X(config-if)# shutdown',
 'R1-X(config-if)# exit',
 'R1-X(config)# router ospf 1',
 <>R1-X(config-router)# no network <SharedValue shared="r1-r2_net" fallback="sieć R1-R2 z Fazy I" /> <SharedValue shared="r1-r2_wild" fallback="odwrócona maska R1-R2" /> area 0</>,
 'R1-X(config-router)# exit',
+'R1-X(config)# end',
 ]} />
 
 Powtórz na R2. Od tej chwili R1 i R2 tej samej grupy „widzą się" już **tylko przez switch**, a nie bezpośrednim kablem.
+
+3. Wepnij patchkordem port `GigabitEthernet0/0/1` routera R1 i routera R2 do wspólnego switcha SW1.
 </Step>
 
 <Step title="Adresacja wspólnego segmentu na switchu">
@@ -269,6 +286,7 @@ topology={{
 Zaadresuj interfejs do switcha i uruchom na nim OSPF. Każdy router ogłasza do OSPF swoją **sieć lokalną** (segment do K oraz Loopback), tak, jakby miał „jedną sieć za sobą". Do ogłoszenia sieci lokalnych wykorzystujemy `redistribute connected`.
 
 <CodeBlock lines={[
+'R1-X# configure terminal',
 'R1-X(config)# interface GigabitEthernet0/0/1',
 <>R1-X(config-if)# ip address <SharedValue shared="r1-sw_ip" fallback="adres R1 na switchu" /> <SharedValue shared="r1-sw_mask" fallback="maska /24" /></>,
 'R1-X(config-if)# no shutdown',
@@ -277,11 +295,13 @@ Zaadresuj interfejs do switcha i uruchom na nim OSPF. Każdy router ogłasza do 
 <>R1-X(config-router)# network <SharedValue shared="r1-sw_net" fallback="172.16.0.0" /> <SharedValue shared="r1-sw_wild" fallback="0.0.0.255" /> area 0</>,
 'R1-X(config-router)# redistribute connected subnets',
 'R1-X(config-router)# exit',
+'R1-X(config)# end',
 ]} />
 
 Analogicznie skonfiguruj R2 (adres `172.16.0.(100+X)`).
 
 <CodeBlock lines={[
+'R2-X# configure terminal',
 'R2-X(config)# interface GigabitEthernet0/0/1',
 <>R2-X(config-if)# ip address <SharedValue shared="r2-sw_ip" fallback="adres R2 na switchu" /> <SharedValue shared="r2-sw_mask" fallback="maska /24" /></>,
 'R2-X(config-if)# no shutdown',
@@ -290,6 +310,7 @@ Analogicznie skonfiguruj R2 (adres `172.16.0.(100+X)`).
 <>R2-X(config-router)# network <SharedValue shared="r2-sw_net" fallback="172.16.0.0" /> <SharedValue shared="r2-sw_wild" fallback="0.0.0.255" /> area 0</>,
 'R2-X(config-router)# redistribute connected subnets',
 'R2-X(config-router)# exit',
+'R2-X(config)# end',
 ]} />
 </Step>
 
@@ -313,7 +334,7 @@ Zapisz posiadaną konfigurację urządzeń np. `R1-X# show run` i klej do np. no
 :::
 
 :::danger Przywracanie domyślnej konfiguracji
-**ZAWSZE** po zakończonej pracy pozostaw stanowisko z domyślnymi ustawieniami.
+**ZAWSZE** po zakończonej pracy pozostaw stanowisko z domyślnymi ustawieniami. Komendy czyszczące znajdziesz w [Złotym starcie](pathname:///zloty-start.html).
 :::
 
 [^RFC2328]: Moy, J. — [RFC 2328](https://datatracker.ietf.org/doc/rfc2328/): OSPF Version 2.

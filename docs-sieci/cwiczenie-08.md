@@ -94,6 +94,10 @@ topology={{
   }}
 />
 
+:::tip Zanim zaczniesz wpisywać
+Polecenia konfiguracyjne działają w trybie `(config)#`, a `show` i `ping` w trybie `#`. Jeśli widzisz `>`, wpisz `enable`. Z konfiguracji do trybu `#` wracasz poleceniem `end`.
+:::
+
 <StepByStep>
 <Step title="Połączenie do urządzeń">
 Wykorzystaj kabel konsolowy wykonując połączenie: port konsolowy -> patchpanel w szafie Rack, z gniazda naściennego -> portu USB 3.0 przy pomocy kabla konsolowego. Następnie uruchom aplikacje **PuTTY** i połącz się z wybranym urządzeniem.
@@ -103,6 +107,8 @@ Wykorzystaj kabel konsolowy wykonując połączenie: port konsolowy -> patchpane
 Zaadresuj interfejsy `R1` i `R2` zgodnie z topologią powyżej. Loopback 1 to dodatkowy, wirtualny interfejs routera — przydatny do testów, bo nie zależy od stanu żadnego kabla.
 
 <CodeBlock lines={[
+'Router> enable',
+'Router# configure terminal',
 'Router(config)# hostname R1-X',
 <>R1-X(config)# interface GigabitEthernet0/0/0</>,
 <>R1-X(config-if)# ip address <SharedValue shared="st_k1-r1_ip" fallback="adres R1 (do K1)" /> <SharedValue shared="st_k1-r1_mask" fallback="maska" /></>,
@@ -121,6 +127,7 @@ Zaadresuj interfejsy `R1` i `R2` zgodnie z topologią powyżej. Loopback 1 to do
 <>R1-X(config-if)# ip address <SharedValue shared="st_r1-loop_ip" fallback="adres Loopback1 R1" /> <SharedValue shared="st_r1-loop_mask" fallback="maska" /></>,
 'R1-X(config-if)# no shutdown',
 'R1-X(config-if)# exit',
+'R1-X(config)# end',
 ]} />
 
 Skonfiguruj analogicznie `R2`.
@@ -132,7 +139,7 @@ Nie zapomnij o zmianie adesu IP na komputerze oraz podłącz patchkordy zgodnie 
 Sprawdź tablicę routingu i wykonaj ping na własny adres Loopback:
 <CodeBlock lines={[
 'R1-X# show ip route',
-<>R1-X# ping <SharedValue shared="st_r1-loop_ip" fallback="adres Loopback1 R1" /></>
+<>R1-X# ping <SharedValue shared="st_r1-loop_ip" fallback="adres Loopback1 R1" /></>,
 ]} />
 
 Loopback powinien być widoczny jako `directly connected`, a ping — w 100% skuteczny (to test samego routera, jeszcze bez udziału sieci).
@@ -182,7 +189,9 @@ initialRows={[
 Dodaj wpisy statyczne na `R1` i `R2` do sieci, w których znajdują się komputery drugiej strony sieci:
 
 <CodeBlock lines={[
+'R1-X# configure terminal',
 <>R1-X(config)# ip route <SharedValue shared="st_k2-r2_net" fallback="sieć K2" /> <SharedValue shared="st_k2-r2_mask" fallback="maska sieci K2" /> <SharedValue shared="st_r2-r1_ip" fallback="adres R2 od strony R1" /></>,
+'R1-X(config)# end',
 ]} />
 
 Analogicznie na R2 — trasa do sieci K1, przez adres R1 od strony R2.
@@ -229,11 +238,15 @@ initialRows={[
 Dodaj brakujące wpisy statyczne — tym razem do sieci Loopback drugiego routera.
 
 <CodeBlock lines={[
+'R1-X# configure terminal',
 <>R1-X(config)# ip route <SharedValue shared="st_r2-loop_net" fallback="sieć Loopback R2" /> <SharedValue shared="st_r2-loop_mask" fallback="maska Loopback R2" /> <SharedValue shared="st_r2-r1_ip" fallback="adres R2 od strony R1" /></>,
+'R1-X(config)# end',
 ]} />
 
 <CodeBlock lines={[
+'R2-X# configure terminal',
 <>R2-X(config)# ip route <SharedValue shared="st_r1-loop_net" fallback="sieć Loopback R1" /> <SharedValue shared="st_r1-loop_mask" fallback="maska Loopback R1" /> <SharedValue shared="st_r1-r2_ip" fallback="adres R1 od strony R2" /></>,
+'R2-X(config)# end',
 ]} />
 </Step>
 
@@ -262,5 +275,5 @@ Dodaj brakujące wpisy statyczne — tym razem do sieci Loopback drugiego router
 </StepByStep>
 
 :::danger Przywracanie domyślnej konfiguracji
-**ZAWSZE** po zakończonej pracy pozostaw stanowisko z domyślnymi ustawieniami.
+**ZAWSZE** po zakończonej pracy pozostaw stanowisko z domyślnymi ustawieniami. Komendy czyszczące znajdziesz w [Złotym starcie](pathname:///zloty-start.html).
 :::
