@@ -58,7 +58,7 @@ Polecenia konfiguracyjne działają w trybie `(config)#`, a `show` i `ping` w tr
 :::
 
 <StepByStep>
-<Step title="Podłączenie do przełącznika">
+<Step title="Podłączenie do przełącznika" debug="vlan">
 <TopologyBuilder
   title="Topologia"
   storageKey="cwiczenie-7-top"
@@ -94,7 +94,7 @@ Polecenia konfiguracyjne działają w trybie `(config)#`, a `show` i `ping` w tr
 W tej części ustaw na wszystkich komputerach adresy z **tej samej sieci** (zgodnie z podpowiedziami w topologii). To celowe: pokażemy, że VLAN-y izolują ruch nawet wtedy, gdy adresacja IP pozwalałaby na komunikację.
 </Step>
 
-<Step title="Konfiguracja dwóch VLAN-ów na przełączniku (po 2 porty każdy)">
+<Step title="Konfiguracja dwóch VLAN-ów na przełączniku (po 2 porty każdy)" debug="vlan">
 
 Na **SW-X** utwórz dwa VLAN-y i przypisz do każdego po dwa porty:
 
@@ -128,7 +128,7 @@ Zweryfikuj przypisanie: `show vlan brief`.
 <ScreenshotPaste label="Zrzut ekranu: polecenie show vlan brief" />
 
 </Step>
-<Step title="Eksperyment: przepinanie kabli i sprawdzanie łączności pingiem">
+<Step title="Eksperyment: przepinanie kabli i sprawdzanie łączności pingiem" debug="vlan">
 Sprawdź **na żywo**, jak VLAN-y izolują ruch, mimo że wszystkie 4 porty są na tym samym przełączniku i w tej samej podsieci IP. Wykonaj kolejno pingi między parami portów, przepinając kable, i zapisz wyniki w Tabeli 1:
 
 <EditableTable
@@ -163,7 +163,7 @@ W przełącznikach **pracujących tylko w warstwie 2** do komunikacji między VL
 </div>
 
 <StepByStep>
-<Step title="Topologia i nowa adresacja">
+<Step title="Topologia i nowa adresacja" debug="pc">
 <TopologyBuilder
   title="Topologia — PC1, PC2, SW"
   checkGroupOctet={false}
@@ -210,7 +210,7 @@ W przełącznikach **pracujących tylko w warstwie 2** do komunikacji między VL
 Sprawdź na każdym komputerze poleceniem `ipconfig`, czy adres i brama są ustawione poprawnie.
 </Step>
 
-<Step title="Sprawdzenie VLAN-ów i portów">
+<Step title="Sprawdzenie VLAN-ów i portów" debug="vlan">
 SVI nie utworzy VLAN-u — VLAN musi już istnieć, a do jego portu musi być podłączony komputer. Sprawdź `show vlan brief`. Jeśli VLAN-ów brakuje (np. po resecie przełącznika), skonfiguruj je ponownie:
 
 ```
@@ -237,7 +237,7 @@ Switch(config)# end
 Podłącz **PC1 do Gig1/0/1** (VLAN 10), a **PC2 do Gig1/0/3** (VLAN 20). Jeśli oba komputery trafią do portów tego samego VLAN-u, SVI drugiego VLAN-u pozostanie nieaktywny.
 </Step>
 
-<Step title="Konfiguracja SVI i routingu">
+<Step title="Konfiguracja SVI i routingu" debug="svi">
 Na **SW-X** utwórz SVI dla obu VLAN-ów i włącz routing:
 
 ```
@@ -262,7 +262,7 @@ Switch(config)# end
 <ScreenshotPaste label="Zrzut ekranu: konfiguracja SVI" />
 </Step>
 
-<Step title="Weryfikacja interfejsów SVI i tablicy routingu">
+<Step title="Weryfikacja interfejsów SVI i tablicy routingu" debug="svi">
 Najpierw sprawdź stan interfejsów:
 
 ```
@@ -289,7 +289,7 @@ Obie sieci, `172.1.10.0/24` i `172.1.20.0/24`, powinny być widoczne jako bezpo�
 <ScreenshotPaste label="Zrzut ekranu: show ip route" />
 </Step>
 
-<Step title="Test routingu między VLAN-ami">
+<Step title="Test routingu między VLAN-ami" debug="svi">
 Wykonaj kolejno pingi z PC1 i zapisz wyniki w Tabeli 2. W wierszu 4 przepnij PC1 do Gig1/0/2, a PC2 do Gig1/0/4. W wierszu 5 wyłącz na chwilę routing (`configure terminal`, potem `no ip routing`), wykonaj ping, a następnie **włącz go ponownie** (`ip routing`, potem `end`).
 
 Jeśli pingi do obu SVI działają, a ping między komputerami (przy włączonym routingu) nie, sprawdź bramy na obu PC. Przyczyną może być też Zapora systemu Windows na komputerze docelowym; wtedy zgłoś to prowadzącemu.

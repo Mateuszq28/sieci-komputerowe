@@ -81,11 +81,11 @@ Polecenia konfiguracyjne działają w trybie `(config)#`, a `show` i `ping` w tr
 :::
 
 <StepByStep>
-<Step title="Połączenie do urządzeń">
+<Step title="Połączenie do urządzeń" debug="com">
 Wykorzystaj kabel konsolowy wykonując połączenie: port konsolowy -> patchpanel w szafie Rack, z gniazda naściennego -> portu USB 3.0 przy pomocy kabla konsolowego. Następnie uruchom aplikacje **PuTTY** i połącz się z wybranym urządzeniem.
 </Step>
 
-<Step title="Konfiguracja adresacji interfejsów i Loopback">
+<Step title="Konfiguracja adresacji interfejsów i Loopback" debug="if">
 
 Zaadresuj interfejsy routerów zgodnie z topologią powyżej.
 
@@ -115,7 +115,7 @@ Analogicznie na R2, z **innym** adresem loopback.
 
 </Step>
 
-<Step title="Weryfikacja Loopback przed dalszą konfiguracją">
+<Step title="Weryfikacja Loopback przed dalszą konfiguracją" debug="if">
 
 <Checklist
 title="Sprawdź przed przejściem dalej"
@@ -131,7 +131,7 @@ items: [
 
 </Step>
 
-<Step title="Podłączenie fizyczne i pierwszy test (przed RIP)">
+<Step title="Podłączenie fizyczne i pierwszy test (przed RIP)" debug="if">
 
 Podłącz patchkordy zgodnie z topologią, ustaw adresację, maskę `255.255.255.0` i bramę domyślną na K1/K2 (brama = najbliższy interfejs routera).
 
@@ -156,7 +156,7 @@ initialRows={[
 />
 </Step>
 
-<Step title="Uruchomienie RIP między R1 i R2">
+<Step title="Uruchomienie RIP między R1 i R2" debug="rip">
 
 RIP działa na poziomie całej klasowej sieci głównej danego adresu. W tym ćwiczeniu adresacja jest oparta na `192.168.x.x` (klasa C). Jedno polecenie `network` obejmie więc **tylko** jedną konkretną sieć, gdzie **każde łącze leży w OSOBNEJ sieci klasowej** (bo klasowa granica C to `/24`, a każdy odcinek ma inny trzeci oktet).
 
@@ -176,7 +176,7 @@ Na routerze R2 skonfiguruj to analogicznie.
 Po tym kroku w `show ip route` **nie ma jeszcze tras `R`**: oba routery rozgłaszają tylko wspólne łącze, które i tak znają. To nie jest błąd.
 </Step>
 
-<Step title="Rozszerzenie RIP na sieci K1/K2 i Loopback">
+<Step title="Rozszerzenie RIP na sieci K1/K2 i Loopback" debug="rip">
 
 Po poprzednim kroku RIP działa na łączu R1–R2, ale `K1` i `K2` **wciąż nie są osiągalne** — sieć do K1 (`192.168.x.0/24`) i sieć do K2 są osobnymi sieciami klasowymi C, więc RIP musi dostać osobne polecenie `network` dla każdej z nich.
 
@@ -194,7 +194,7 @@ Na R1 — dopisz sieć do K1 oraz sieć Loopback:
 Analogicznie na routerze R2.
 </Step>
 
-<Step title="Weryfikacja konfiguracji RIP">
+<Step title="Weryfikacja konfiguracji RIP" debug="rip">
 Zweryfikuj łączność pomiędzy elementami sieci (Tabela 2):
 
 <EditableTable
@@ -224,7 +224,7 @@ initialRows={[
 </StepByStep>
 
 <StepByStep>
-<Step title="Przebudowa topologii - switch jako punkt centralny">
+<Step title="Przebudowa topologii - switch jako punkt centralny" debug="ripsw">
 
 W tej fazie łączymy routery **wszystkich grup** w jedną sieć. **Każdy router (R1 i R2 każdej grupy) wpinamy jednym interfejsem do wspólnego switcha SW1**.
 
@@ -247,7 +247,7 @@ Powtórz na R2 (na R2 w poleceniu `network` też jest sieć łącza R1–R2). Od
 3. Wepnij patchkordem port `GigabitEthernet0/0/1` routera R1 i routera R2 do wspólnego switcha SW1.
 </Step>
 
-<Step title="Adresacja wspólnego segmentu na switchu">
+<Step title="Adresacja wspólnego segmentu na switchu" debug="ripsw">
 
 Wszystkie routery leżą teraz w **jednej wspólnej podsieci** `172.16.0.0/24` (segment switcha). Każdy router dostaje w niej unikalny adres: R1 grupy X → `172.16.0.X/24`, R2 grupy X → `172.16.0.(100+X)/24`.
 
@@ -270,7 +270,7 @@ topology={{
 />
 </Step>
 
-<Step title="Konfiguracja uplinku i RIP na wspólnym segmencie">
+<Step title="Konfiguracja uplinku i RIP na wspólnym segmencie" debug="ripsw">
 
 Zaadresuj interfejs do switcha i dodaj go do RIP. Sieci lokalne (K oraz Loopback) są już ogłaszane w RIP z Fazy I, więc teraz dochodzi tylko wspólny segment. **RIP nie używa maski wildcard** — w poleceniu `network` podajemy sam adres sieci.
 
@@ -307,7 +307,7 @@ Na R2 (adres `172.16.0.(100+X)`):
 :::
 </Step>
 
-<Step title="Weryfikacja końcowa i wnioski">
+<Step title="Weryfikacja końcowa i wnioski" debug="ripsw">
 Zweryfikuj całą topologię. Skorzystaj z poniższych komend:
 
 - `show ip protocols` - w sekcji „Routing Information Sources" widoczni sąsiedzi ze wszystkich stron (R2 Twojej grupy oraz routery pozostałych grup)

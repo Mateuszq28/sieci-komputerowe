@@ -94,11 +94,11 @@ Polecenia konfiguracyjne działają w trybie `(config)#`, a `show` i `ping` w tr
 :::
 
 <StepByStep>
-<Step title="Połączenie do urządzeń">
+<Step title="Połączenie do urządzeń" debug="com">
 Wykorzystaj kabel konsolowy wykonując połączenie: port konsolowy -> patchpanel w szafie Rack, z gniazda naściennego -> portu USB 3.0 przy pomocy kabla konsolowego. Następnie uruchom aplikacje **PuTTY** i połącz się z wybranym urządzeniem.
 </Step>
 
-<Step title="Konfiguracja adresacji interfejsów i Loopback">
+<Step title="Konfiguracja adresacji interfejsów i Loopback" debug="if">
 
 Zaadresuj interfejsy routerów zgodnie z topologią powyżej.
 
@@ -128,7 +128,7 @@ Analogicznie na R2, z **innym** adresem loopback.
 
 </Step>
 
-<Step title="Weryfikacja Loopback przed dalszą konfiguracją">
+<Step title="Weryfikacja Loopback przed dalszą konfiguracją" debug="if">
 
 <Checklist
 title="Sprawdź przed przejściem dalej"
@@ -144,7 +144,7 @@ items: [
 
 </Step>
 
-<Step title="Podłączenie fizyczne i pierwszy test (przed OSPF)">
+<Step title="Podłączenie fizyczne i pierwszy test (przed OSPF)" debug="if">
 
 Podłącz patchkordy zgodnie z topologią, ustaw adresację i bramę domyślną na K1/K2 (brama = najbliższy interfejs routera).
 
@@ -177,7 +177,7 @@ initialRows={[
 
 </Step>
 
-<Step title="Uruchomienie OSPF między R1 i R2">
+<Step title="Uruchomienie OSPF między R1 i R2" debug="ospf">
 
 Na R1:
 
@@ -200,7 +200,7 @@ Czy pojawiły się nowe sieci w tablicy routingu? Jeśli sąsiedztwo OSPF się n
 
 </Step>
 
-<Step title="Redystrybucja sieci podłączonych">
+<Step title="Redystrybucja sieci podłączonych" debug="ospf">
 
 <CodeBlock lines={[
 'R1-X# configure terminal',
@@ -235,7 +235,7 @@ initialRows={[
 </StepByStep>
 
 <StepByStep>
-<Step title="Przebudowa topologii - switch jako punkt centralny">
+<Step title="Przebudowa topologii - switch jako punkt centralny" debug="ospfsw">
 
 W tej fazie łączymy routery **wszystkich grup** w jedną sieć. **Każdy router (R1 i R2 każdej grupy) wpinamy jednym interfejsem do wspólnego switcha SW1**.
 
@@ -258,7 +258,7 @@ Powtórz na R2. Od tej chwili R1 i R2 tej samej grupy „widzą się" już **tyl
 3. Wepnij patchkordem port `GigabitEthernet0/0/1` routera R1 i routera R2 do wspólnego switcha SW1.
 </Step>
 
-<Step title="Adresacja wspólnego segmentu na switchu">
+<Step title="Adresacja wspólnego segmentu na switchu" debug="ospfsw">
 
 Wszystkie routery leżą teraz w **jednej wspólnej podsieci** `172.16.0.0/24` (segment switcha). Każdy router dostaje w niej unikalny adres: R1 grupy X → `172.16.0.X/24`, R2 grupy X → `172.16.0.(100+X)/24`.
 
@@ -281,7 +281,7 @@ topology={{
 />
 </Step>
 
-<Step title="Konfiguracja uplinku i OSPF na wspólnym segmencie">
+<Step title="Konfiguracja uplinku i OSPF na wspólnym segmencie" debug="ospfsw">
 
 Zaadresuj interfejs do switcha i uruchom na nim OSPF. Każdy router ogłasza do OSPF swoją **sieć lokalną** (segment do K oraz Loopback), tak, jakby miał „jedną sieć za sobą". Do ogłoszenia sieci lokalnych wykorzystujemy `redistribute connected`.
 
@@ -314,7 +314,7 @@ Analogicznie skonfiguruj R2 (adres `172.16.0.(100+X)`).
 ]} />
 </Step>
 
-<Step title="Weryfikacja końcowa i wnioski">
+<Step title="Weryfikacja końcowa i wnioski" debug="ospfsw">
 Zweryfikuj całą topologię. Skorzystaj z poniższych komend:
 
 - `show ip ospf neighbor` - na wspólnym segmencie powinni być widoczni **wszyscy** sąsiedzi (R2 Twojej grupy oraz routery pozostałych grup)

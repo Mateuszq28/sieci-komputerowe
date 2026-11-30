@@ -99,11 +99,11 @@ Polecenia konfiguracyjne działają w trybie `(config)#`, a `show` i `ping` w tr
 :::
 
 <StepByStep>
-<Step title="Połączenie do urządzeń">
+<Step title="Połączenie do urządzeń" debug="com">
 Wykorzystaj kabel konsolowy wykonując połączenie: port konsolowy -> patchpanel w szafie Rack, z gniazda naściennego -> portu USB 3.0 przy pomocy kabla konsolowego. Następnie uruchom aplikacje **PuTTY** i połącz się z wybranym urządzeniem.
 </Step>
 
-<Step title="Konfiguracja interfejsów i Loopback">
+<Step title="Konfiguracja interfejsów i Loopback" debug="if">
 Zaadresuj interfejsy `R1` i `R2` zgodnie z topologią powyżej. Loopback 1 to dodatkowy, wirtualny interfejs routera — przydatny do testów, bo nie zależy od stanu żadnego kabla.
 
 <CodeBlock lines={[
@@ -135,7 +135,7 @@ Skonfiguruj analogicznie `R2`.
 Nie zapomnij o zmianie adesu IP na komputerze oraz podłącz patchkordy zgodnie z topologią. Ustaw adresację IP na `K1` i `K2`, bramę domyślną ustaw na adres **najbliższego** interfejsu routera.
 </Step>
 
-<Step title="Weryfikacja konfiguracji">
+<Step title="Weryfikacja konfiguracji" debug="if">
 Sprawdź tablicę routingu i wykonaj ping na własny adres Loopback:
 <CodeBlock lines={[
 'R1-X# show ip route',
@@ -147,7 +147,7 @@ Loopback powinien być widoczny jako `directly connected`, a ping — w 100% sku
 <ScreenshotPaste label="Zrzut ekranu: show ip route na R1" />
 </Step>
 
-<Step title="Test przed routingiem statycznym">
+<Step title="Test przed routingiem statycznym" debug="static">
 Wykonaj poniższe testy z każdego urządzenia:
 
 <EditableTable
@@ -184,7 +184,7 @@ initialRows={[
 
 </Step>
 
-<Step title="Routing statyczny do sieci komputerów">
+<Step title="Routing statyczny do sieci komputerów" debug="static">
 
 Dodaj wpisy statyczne na `R1` i `R2` do sieci, w których znajdują się komputery drugiej strony sieci:
 
@@ -197,7 +197,7 @@ Dodaj wpisy statyczne na `R1` i `R2` do sieci, w których znajdują się kompute
 Analogicznie na R2 — trasa do sieci K1, przez adres R1 od strony R2.
 </Step>
 
-<Step title="Test po konfiguracji routingu statycznego">
+<Step title="Test po konfiguracji routingu statycznego" debug="static">
 Powtórz komplet pingów.
 
 <EditableTable
@@ -233,7 +233,7 @@ initialRows={[
 />
 </Step>
 
-<Step title="Routing statyczny do interfejsów Loopback">
+<Step title="Routing statyczny do interfejsów Loopback" debug="static">
 
 Dodaj brakujące wpisy statyczne — tym razem do sieci Loopback drugiego routera.
 
@@ -250,7 +250,7 @@ Dodaj brakujące wpisy statyczne — tym razem do sieci Loopback drugiego router
 ]} />
 </Step>
 
-<Step title="Test po dodaniu routing dla interfejsu Loopback">
+<Step title="Test po dodaniu routing dla interfejsu Loopback" debug="static">
 <EditableTable
   title="Test połączenia"
   storageKey="static-ping-testy-3"

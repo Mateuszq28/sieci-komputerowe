@@ -58,7 +58,7 @@ Zanim jeszcze urządzenie zacznie cokolwiek routować czy przełączać, powinno
 ### Połączenie PC - PC i konfiguracja adresacji
 
 <StepByStep>
-<Step title="Połączenie PC-PC">
+<Step title="Połączenie PC-PC" debug="pc">
 Połącz dwa komputery bezpośrednio kablem prostym. **Wykorzystaj dolną kartę sieciową.**
 
 <KeywordAnswer
@@ -70,7 +70,7 @@ Połącz dwa komputery bezpośrednio kablem prostym. **Wykorzystaj dolną kartę
 />
 </Step>
 
-<Step title="Konfiguracja adresacji">
+<Step title="Konfiguracja adresacji" debug="pc">
 Adresacja IP nie jest z góry narzucona. Samemu trzeba określić adresację, która zostanie wykorzystana w ćwiczeniu (Tabela 1).
 
 :::warning Uwaga!!!
@@ -87,7 +87,7 @@ Trzeci oktet adresu IP powinien być równy numerowi pary. Np. pierwsza para = 1
 
 </Step>
 
-<Step title="Połączenie PC-PC i konfiguracja adresacji">
+<Step title="Połączenie PC-PC i konfiguracja adresacji" debug="pc">
 Ustaw statyczną adresację IP zgdnie z poniższym schematem:
 
 <TopologyBuilder
@@ -123,7 +123,7 @@ Zweryfikuj łączność w Wierszu poleceń:
 <ScreenshotPaste label="Zrzut ekranu: polecania ping na adres drugiego komputera" />
 </Step>
 
-<Step title="Przywrócenie ustawień do stanu przed połączeniem">
+<Step title="Przywrócenie ustawień do stanu przed połączeniem" debug="pc">
 Przywróć adresacje na karcie siecowej do stanu przed zmiany konfiguracji.
 
 </Step>
@@ -136,7 +136,7 @@ Urządzenie prosto "z pudełka" (albo po `erase startup-config` + `reload`) **ni
 </div>
 
 <StepByStep>
-<Step title="Połączenie kablem konsolowym i PuTTY">
+<Step title="Połączenie kablem konsolowym i PuTTY" debug="com">
 Podłącz **kabel konsolowy** (typu rollover, RJ-45 na jednym końcu do portu `CONSOLE` routera/przełącznika, na drugim — RJ-45-na-USB albo RJ-45-na-DB9, w zależności od laptopa) między komputerem a urządzeniem Cisco.
 
 1. Sprawdź w **Menedżerze urządzeń** (Windows: Start → wpisz "Menedżer urządzeń" → rozwiń "Porty (COM i LPT)") numer przydzielonego portu, np. `COM1`.
@@ -152,7 +152,7 @@ Rys.1 Konfiguracja połączenia szeregowego [^putty]
 3. Aby zaobserwaować komunikacje kilknij **Enter**.
 </Step>
 
-<Step title="Nazwa hosta i baner ostrzegawczy">
+<Step title="Nazwa hosta i baner ostrzegawczy" debug="basic">
 Pierwsze polecenia na dowolnym urządzeniu Cisco to nadanie mu unikalnej nazwy oraz banera wyświetlanego **przed** logowaniem:
 
 ```
@@ -169,7 +169,7 @@ Wszystkie polaczenia moga byc monitorowane i rejestrowane.
 Ogranicznikiem tekstu banera jest dowolny znak niewystępujący w treści (tu: `#`) — wszystko między pierwszym a drugim wystąpieniem tego znaku staje się treścią banera.
 </Step>
 
-<Step title="Hasła dostępu i pozostałe mechanizmy bezpieczeństwa">
+<Step title="Hasła dostępu i pozostałe mechanizmy bezpieczeństwa" debug="basic">
 Poniższa Tabela 2 zbiera mechanizmy bezpieczeństwa konfigurowane w tym kroku — każdy chroni przed innym scenariuszem:
 
 Tab.2 Mechanizmy bezpieczeństwa
@@ -211,7 +211,7 @@ SW-X(config)# end
 <ScreenshotPaste label="Zrzut ekranu: show running-config (fragment z hasłami — zwróć uwagę na zaszyfrowaną postać)" />
 </Step>
 
-<Step title="Adresacja interfejsu zarządzania i brama domyślna">
+<Step title="Adresacja interfejsu zarządzania i brama domyślna" debug="mgmt">
 Aby przełącznik był w ogóle osiągalny przez sieć (Telnet/SSH), potrzebuje adresu IP na wirtualnym interfejsie VLAN 1:
 
 ```
@@ -224,7 +224,7 @@ SW-X(config)# ip default-gateway 172.16.X.254
 ```
 </Step>
 
-<Step title="Konfiguracja SSH (zamiast Telnet)">
+<Step title="Konfiguracja SSH (zamiast Telnet)" debug="ssh">
 Telnet przesyła **cały ruch, łącznie z hasłami, jawnym tekstem**. Każdy podsłuchujący ruch w sieci (np. Wireshark na porcie SPAN) widzi hasło administratora wprost. SSH szyfruje całą sesję. Pytanie o długość klucza może na Twoim urządzeniu wyglądać inaczej niż poniżej. Włączenie SSH wymaga kilku dodatkowych kroków, bo urządzenie musi wygenerować własną parę kluczy:
 
 ```
@@ -244,7 +244,7 @@ SW-X(config)# end
 `login local` przełącza uwierzytelnianie linii VTY z pojedynczego wspólnego hasła (`password` z poprzedniego kroku) na konta użytkowników z `username` — każdy student/administrator loguje się na własne konto. `transport input ssh` **wyłącza** Telnet na tych liniach, zostawiając wyłącznie SSH.
 </Step>
 
-<Step title="Połączenie zdalne przez PuTTY — Telnet vs SSH">
+<Step title="Połączenie zdalne przez PuTTY — Telnet vs SSH" debug="ssh">
 Najpierw przygotuj komputer, bo po części PC–PC jego karta ma przywrócone stare ustawienia:
 
 1. Na dolnej karcie sieciowej ustaw adres z sieci przełącznika, np. `172.16.X.10`, maskę `255.255.255.0`, bez bramy (nie może to być `.253`).
