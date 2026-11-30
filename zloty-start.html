@@ -58,6 +58,7 @@ body.toolmode #tool{display:block}body.toolmode .wrap{display:none}
 .cm{font-size:14px;color:var(--mut);margin:8px 0 2px 4px;white-space:pre-wrap}
 .wn{font-size:13px;background:#fffbeb;border-left:4px solid #f59e0b;border-radius:6px;padding:4px 10px;margin:6px 0 2px}
 .gap{height:10px}
+.bug{margin:12px 0 4px}.bug summary{cursor:pointer;font-weight:700}.bug ul{padding-left:20px}
 @media print{.tabs{display:none}}
 @media(max-width:600px){.tabs{flex-wrap:wrap}.tabs button{padding:8px 10px;font-size:14px}}
 </style>
@@ -453,6 +454,34 @@ function presetData(p,x){
 function isSw(){var p=$("#preset").value;return p==="sw"||p==="own_s"}
 function xval(){var x=parseInt($("#x").value,10);return x>=1?x:1}
 function fill(){var d=presetData($("#preset").value,xval());FIELDS.forEach(function(f){$("#"+f).value=d[f]});render()}
+/* 🐞 podpowiedzi diagnostyczne przy punktach */
+var BUG_IPB="show ip interface brief";
+var BUG_PC={ipconfig:["C:\\>","ipconfig","Adres, maska i brama na dolnej karcie."]};
+function bugBox(id,H){
+ var d=H+"#",pc=BUG_PC.ipconfig,dev=null,pcs=null,extra="";
+ var ipb=function(t){return [d,BUG_IPB,t]},run=function(t){return [d,"show running-config",t]};
+ var clean=[ipb("Po czyszczeniu interfejsy nie powinny mieć starych adresów (unassigned)."),run("Nie powinno być starej konfiguracji (hostname, użytkowników, tras). Wymaga trybu # (enable).")];
+ if(id==="karty")pcs=[pc];
+ if(id==="konsola")dev=[ipb("Czy konsola odpowiada i jakie interfejsy ma urządzenie."),run("Czy nie została konfiguracja poprzedniej grupy. Wymaga trybu # (enable).")];
+ if(id==="porty")dev=[ipb("Port z podłączonym urządzeniem: up / up."),[d,"show vlan brief","Do którego VLAN-u należy port (przełącznik)."]];
+ if(id==="czysc"||id==="koniec"){dev=clean;if(isSw())dev=clean.concat([[d,"show vlan brief","Nie powinno być VLAN-ów z ćwiczenia, np. 10 i 20."]]);extra="Po restarcie zobaczysz domyślną nazwę urządzenia (Router lub Switch), a nie starą."}
+ if(id==="pc"){pcs=[pc]}
+ if(id==="telnet"){dev=[ipb("Interfejs z adresem zarządzania: właściwy adres oraz up / up."),[d,"show ip ssh","SSH Enabled, wersja 2.0."],[d,"show running-config | section line vty","login local i transport input telnet ssh."]];pcs=[pc]}
+ if(id==="logowanie"||id==="ping"){dev=[ipb("Adresy oraz up / up."),[d,"show ip route","Czy urządzenie zna drogę do sieci, którą pingujesz (router)."]];pcs=[pc,["C:\\>","tracert -d ADRES","Na którym skoku droga się urywa. Zamiast ADRES wpisz cel."]]}
+ if(!dev&&!pcs)return "";
+ var row=function(r){return cmd(r[0],r[1],r[2])},h="";
+ if(dev)h+="<div class='tip'>Na routerze i przełączniku <b>nie ma <code>ipconfig</code></b>. Zamiast niego wpisz <code>"+BUG_IPB+"</code> (pełny, długi opis daje <code>show ip interface</code>). <b>Wpisz i obejrzyj wynik, zanim rozłączysz się z COM.</b></div><p><b>Na urządzeniu</b> (w trybie (config) dopisz przed show słowo <code>do</code>):</p>"+dev.map(row).join("")+(extra?"<p class='note'>"+extra+"</p>":"");
+ if(pcs)h+="<p><b>Na komputerze:</b></p>"+pcs.map(row).join("");
+ return h;
+}
+function renderBugs(H){
+ $$("section[id]").forEach(function(sec){
+  var h=bugBox(sec.id,H);if(!h)return;
+  var el=sec.querySelector(".bug");
+  if(!el){el=document.createElement("details");el.className="bug";el.innerHTML="<summary>🐞 Sprawdź (debug)</summary><div></div>";sec.insertBefore(el,sec.querySelector(".donebtn"))}
+  el.lastChild.innerHTML=h;
+ });
+}
 function render(){
  var v={};FIELDS.forEach(function(f){v[f]=$("#"+f).value.trim()});
  var sw=isSw(),x=xval(),user="admin"+x,D=sw?"Switch":"Router";
@@ -475,6 +504,7 @@ function render(){
  $("#c-check").innerHTML=cmd(H+"#","show ip interface brief")+cmd(H+"#","show ip ssh")+cmd(H+"#","show running-config | section line vty");
  $("#c-ping").innerHTML=cmd("C:\\>","ping "+dip)+cmd("C:\\>","telnet "+dip,"Jeśli Windows nie zna komendy „telnet”, użyj PuTTY.")+cmd("C:\\>","ssh "+user+"@"+dip);
  $("#c-end").innerHTML=cmd(H+">","enable","Pomiń, jeśli widzisz już znak <b>#</b>.")+cmd(H+"#","configure terminal")+cmd(H+"(config)#","crypto key zeroize rsa","Usuwa klucze SSH. Potwierdź <b>yes</b>.")+cmd(H+"(config)#","end")+wipe.replace(new RegExp(D+"#","g"),H+"#");
+ renderBugs(H);
  $("#u").textContent=user;
  $$(".dipv").forEach(function(e){e.textContent=dip});
  $("#portHint").textContent=sw?"port przełącznika należący do VLAN-u z adresem (na świeżym urządzeniu np. Gi1/0/1)":"port "+v.ifc+" routera";
