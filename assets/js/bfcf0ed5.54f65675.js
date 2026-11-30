@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunksieci_komputerowe||=[]).push([[4396],{6189(s){s.exports=JSON.parse('{"name":"docusaurus-plugin-content-docs","id":"sys-win-linux"}')}}]);

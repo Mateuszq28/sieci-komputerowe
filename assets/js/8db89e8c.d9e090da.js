@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunksieci_komputerowe||=[]).push([[1520],{3567(s){s.exports=JSON.parse('{"name":"docusaurus-plugin-content-docs","id":"sieci"}')}}]);

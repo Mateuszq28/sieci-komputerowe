@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunksieci_komputerowe||=[]).push([[9647],{7121(e,r,s){s.r(r),s.d(r,{default:()=>l});s(6540);var u=s(4164),a=s(7559),c=s(5500),t=s(2831),i=s(1656),o=s(4848);function l(e){return(0,o.jsx)(c.e3,{className:(0,u.A)(a.G.wrapper.docsPages),children:(0,o.jsx)(i.A,{children:(0,t.v)(e.route.routes)})})}}}]);
