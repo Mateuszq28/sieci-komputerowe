@@ -1,0 +1,74 @@
+/**
+ * Możesz nadpisać dowolne zmienne motywu Docusaurus poniżej.
+ * Pełna lista zmiennych: https://docusaurus.io/docs/styling-layout
+ */
+
+:root {
+  --ifm-color-primary: #2563eb;
+  --ifm-color-primary-dark: #1d4fd1;
+  --ifm-color-primary-darker: #1a49c6;
+  --ifm-color-primary-darkest: #153ca3;
+  --ifm-color-primary-light: #4879ee;
+  --ifm-color-primary-lighter: #5c88f0;
+  --ifm-color-primary-lightest: #8babf5;
+  --ifm-code-font-size: 90%;
+}
+
+[data-theme='dark'] {
+  --ifm-color-primary: #60a5fa;
+  --ifm-color-primary-dark: #3b8ff8;
+  --ifm-color-primary-darker: #2884f7;
+  --ifm-color-primary-darkest: #0f6bea;
+  --ifm-color-primary-light: #85bbfb;
+  --ifm-color-primary-lighter: #98c6fc;
+  --ifm-color-primary-lightest: #cee2fe;
+}
+
+/* Wyśrdkowanie tekstu glwonie przy grafikach*/
+.text-center {
+  text-align: center;
+}
+
+/* Justowanie tekstu w akapitach */
+.justify {
+  text-align: justify;
+}
+
+/* Przypisy (footnotes) w stylu [1] zamiast małej, podniesionej cyfry */
+h2[id="footnote-label"] {
+  font-size: 0;
+}
+h2[id="footnote-label"]::after {
+  content: "Bibliografia";
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+sup:has(> a[data-footnote-ref]) {
+  vertical-align: baseline;
+  font-size: 1em;
+}
+sup > a[data-footnote-ref] {
+  text-decoration: none;
+}
+sup > a[data-footnote-ref]::before {
+  content: "[";
+}
+sup > a[data-footnote-ref]::after {
+  content: "]";
+}
+
+a[data-footnote-backref] {
+  display: none;
+}
+
+/* StepByStep render pod PDF */
+.step-content-inactive {
+  display: none;
+}
+ 
+@media print {
+  .step-content-inactive {
+    display: block !important;
+  }
+}
